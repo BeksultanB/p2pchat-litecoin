@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// Connection URL configured in `prisma.config.ts` (Prisma ORM v7+)
+enum TransactionDirection {
+  INCOMING
+  OUTGOING
+  INTERNAL
+  UNKNOWN
+}
+
+model Address {
+  address   String   @id
+  label     String?
+  wallet    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Transaction {
+  id            String               @id @default(cuid())
+  wallet        String
+  txid          String
+  direction     TransactionDirection @default(UNKNOWN)
+  address       String?
+  amount        Decimal              @db.Decimal(18, 8)
+  fee           Decimal?             @db.Decimal(18, 8)
+  confirmations Int?
+  blockhash     String?
+  blocktime     Int?
+  time          Int?
+  timereceived  Int?
+  raw           Json?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@unique([wallet, txid])
+  @@index([wallet, createdAt])
+}
