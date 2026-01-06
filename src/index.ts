@@ -1,11 +1,13 @@
 import { createApp } from './app';
 import { env } from './config/env';
 import { prisma } from './db/prisma';
+import { startAutoSync } from './services/autoSync';
 
 const app = createApp();
 
 const server = app.listen(env.PORT, () => {
   console.log(`[server] listening on port ${env.PORT}`);
+  startAutoSync();
 });
 
 async function shutdown(signal: string) {

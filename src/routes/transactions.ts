@@ -12,12 +12,16 @@ transactionsRouter.get(
   asyncHandler(async (req, res) => {
     const querySchema = z.object({
       wallet: z.string().min(1).optional(),
+      address: z.string().min(1).optional(),
       skip: z.coerce.number().int().min(0).default(0),
       take: z.coerce.number().int().min(1).max(200).default(50)
     });
 
     const q = querySchema.parse(req.query);
-    const where = q.wallet ? { wallet: resolveWalletTag(q.wallet) } : undefined;
+    const whereObj: Record<string, unknown> = {};
+    if (q.wallet) whereObj.wallet = resolveWalletTag(q.wallet);
+    if (q.address) whereObj.address = q.address;
+    const where = Object.keys(whereObj).length > 0 ? whereObj : undefined;
 
     const items = await prisma.transaction.findMany({
       where,

@@ -55,6 +55,34 @@ addressesRouter.get(
 );
 
 addressesRouter.get(
+  '/:address/transactions',
+  asyncHandler(async (req, res) => {
+    const address = req.params.address;
+
+    const querySchema = z.object({
+      skip: z.coerce.number().int().min(0).default(0),
+      take: z.coerce.number().int().min(1).max(200).default(50),
+      wallet: z.string().min(1).optional()
+    });
+    const q = querySchema.parse(req.query);
+
+    const addr = await prisma.address.findUnique({ where: { address } });
+    const walletTag = q.wallet ? resolveWalletTag(q.wallet) : addr?.wallet;
+
+    const where = walletTag ? { wallet: walletTag, address } : { address };
+
+    const items = await prisma.transaction.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip: q.skip,
+      take: q.take
+    });
+
+    res.json({ ok: true, items, wallet: walletTag ?? null });
+  })
+);
+
+addressesRouter.get(
   '/:address',
   asyncHandler(async (req, res) => {
     const address = req.params.address;

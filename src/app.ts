@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import path from 'path';
 import { ZodError } from 'zod';
 import { apiKeyAuth } from './middleware/apiKeyAuth';
 import { apiRouter } from './routes';
@@ -17,6 +18,11 @@ export function createApp() {
   app.get('/', (_req, res) => {
     res.json({ ok: true, service: 'litecoin-rpc-microservice' });
   });
+
+  // Минимальный UI (статические файлы)
+  const publicDir = path.join(process.cwd(), 'public');
+  app.get('/ui', (_req, res) => res.redirect(302, '/ui/'));
+  app.use('/ui', express.static(publicDir));
 
   app.use('/api/v1', apiKeyAuth, apiRouter);
 

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Litecoin HD Monitor</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div>
+          <h1>Litecoin HD Monitor</h1>
+          <p class="muted">Генерация BIP39 → деривация адреса → watch-only импорт в ноду → мониторинг транзакций</p>
+        </div>
+        <div class="header-right">
+          <label class="field">
+            <span class="label">x-api-key</span>
+            <input id="apiKey" class="input" placeholder="если включён API_KEY" />
+          </label>
+          <button id="btnHealth" class="btn">Health</button>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>1) Создать HD кошелёк (BIP39)</h2>
+        <div class="row">
+          <label class="field grow">
+            <span class="label">Label</span>
+            <input id="walletLabel" class="input" placeholder="например: user-1" />
+          </label>
+          <label class="field">
+            <span class="label">Strength</span>
+            <select id="walletStrength" class="input">
+              <option value="128" selected>128 (12 слов)</option>
+              <option value="256">256 (24 слова)</option>
+            </select>
+          </label>
+          <button id="btnCreateWallet" class="btn primary">Сгенерировать seed</button>
+        </div>
+        <div class="grid">
+          <div>
+            <div class="label">Wallet</div>
+            <pre id="walletOut" class="out"></pre>
+          </div>
+          <div>
+            <div class="label">Mnemonic (сохрани сразу!)</div>
+            <pre id="mnemonicOut" class="out warn"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2) Деривировать адрес и включить мониторинг</h2>
+        <div class="row">
+          <label class="field grow">
+            <span class="label">HD Wallet ID</span>
+            <input id="walletId" class="input" placeholder="cuid из шага 1" />
+          </label>
+          <label class="field">
+            <span class="label">Address type</span>
+            <select id="addressType" class="input">
+              <option value="bech32" selected>bech32 (BIP84)</option>
+              <option value="p2sh-segwit">p2sh-segwit (BIP49)</option>
+              <option value="legacy">legacy (BIP44)</option>
+            </select>
+          </label>
+          <label class="field grow">
+            <span class="label">Node wallet (опц.)</span>
+            <input id="rpcWallet" class="input" placeholder="если multiwallet: имя кошелька ноды" />
+          </label>
+        </div>
+        <div class="row">
+          <label class="check">
+            <input id="monitor" type="checkbox" checked />
+            <span>monitor (import watch-only)</span>
+          </label>
+          <label class="check">
+            <input id="rescan" type="checkbox" />
+            <span>rescan (может быть долго)</span>
+          </label>
+          <button id="btnDerive" class="btn primary">Создать адрес</button>
+        </div>
+        <div>
+          <div class="label">Result</div>
+          <pre id="addressOut" class="out"></pre>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3) Адреса и транзакции</h2>
+        <div class="row">
+          <button id="btnListAddresses" class="btn">Обновить адреса</button>
+          <label class="field grow">
+            <span class="label">Address</span>
+            <input id="txAddress" class="input" placeholder="ltc1... / L... / M..." />
+          </label>
+          <button id="btnLoadTx" class="btn">Транзакции по адресу</button>
+        </div>
+
+        <div class="row">
+          <label class="field grow">
+            <span class="label">Wallet (для ручного sync)</span>
+            <input id="syncWallet" class="input" placeholder="имя кошелька ноды (или пусто для default)" />
+          </label>
+          <button id="btnSync" class="btn">Sync (wallet)</button>
+        </div>
+
+        <div class="grid">
+          <div>
+            <div class="label">Addresses</div>
+            <pre id="addressesOut" class="out"></pre>
+          </div>
+          <div>
+            <div class="label">Transactions</div>
+            <pre id="txOut" class="out"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Логи/ответы</h2>
+        <pre id="log" class="out"></pre>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
+
+

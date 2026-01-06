@@ -14,12 +14,38 @@ enum TransactionDirection {
   UNKNOWN
 }
 
+model HdWallet {
+  id         String   @id @default(cuid())
+  label      String?
+  mnemonicEnc String
+  chain      String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  addresses  Address[]
+}
+
 model Address {
-  address   String   @id
-  label     String?
-  wallet    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  address     String   @id
+  label       String?
+  wallet      String
+
+  // HD-метаданные (если адрес был сгенерирован из BIP39 seed)
+  hdWalletId  String?
+  hdPath      String?
+  hdIndex     Int?
+  addressType String?
+
+  // Если true — адрес импортирован/должен быть импортирован в кошелёк ноды как watch-only и синкаться фоново
+  isMonitored Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  hdWallet    HdWallet? @relation(fields: [hdWalletId], references: [id])
+
+  @@index([hdWalletId, hdIndex])
+  @@index([isMonitored, wallet])
 }
 
 model Transaction {
